@@ -6,7 +6,7 @@
       "type": "shell",
       "command": "make",
       "args": [
-        "build"
+        "all"
       ],
       "options": {
         "cwd": "${workspaceFolder}"

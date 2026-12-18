@@ -1,16 +1,22 @@
-CC     := gcc
-CFLAGS := -std=c17 -Wall -Wextra -g
+CC       := gcc
+CPPFLAGS :=
+CFLAGS   := -std=c17 -Wall -Wextra -g -fsanitize=address,undefined
+LDFLAGS  := -fsanitize=address,undefined
+LDLIBS   :=
+
 SRCS   := $(wildcard src/*.c)
 OBJS   := $(SRCS:src/%.c=dist/%.o)
 TARGET := dist/app
 
-build: $(TARGET)
+.DELETE_ON_ERROR:
+
+all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) $(OBJS) -o $@
+	$(CC) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 
-dist/%.o: src/%.c | dist
-	$(CC) $(CFLAGS) -MMD -c $< -o $@
+dist/%.o: src/%.c Makefile | dist
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
 dist:
 	mkdir -p dist
@@ -20,4 +26,4 @@ dist:
 clean:
 	rm -rf dist
 
-.PHONY: build clean
+.PHONY: all clean
